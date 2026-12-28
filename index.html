@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e"><title>SariPrice POS</title><link rel="manifest" href="./manifest.json">
+<script src="https://jsdelivr.net"></script>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f8fafc;color:#0f172a;padding-bottom:90px}
+header{background:#0f766e;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:10}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}h1{margin:0;font-size:1.1rem}
+.sbtn{background:#115e59;color:#fff;border:1px solid #5eead4;padding:5px 10px;border-radius:8px;font-size:.8rem}
+#q{width:100%;padding:9px;border:none;border-radius:8px;font-size:1rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px 4px}
+.tab{background:#e2e8f0;color:#334155;padding:6px 12px;border-radius:20px;font-size:.82rem;font-weight:600;white-space:nowrap;border:none}
+.tab.on{background:#0f766e;color:#fff}.tab.add{background:#ccfbf1;color:#0f766e;border:1px dashed #0f766e}
+.box{padding:8px 16px;max-width:600px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:11px;margin-bottom:8px;box-shadow:0 1px 3px #0001;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bgs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}.bg{background:#f1f5f9;color:#475569;font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:5px}
+.nm{font-weight:700;font-size:1rem}.mt{font-size:.8rem;color:#475569;margin-top:2px}.pr{font-size:1.2rem;font-weight:800;color:#0f766e;text-align:right}
+.ac{display:flex;gap:5px;margin-top:6px;justify-content:flex-end}button{border:none;border-radius:6px;padding:6px 9px;font-size:.8rem;font-weight:600}
+.addc{background:#0f766e;color:#fff}.ed{background:#e2e8f0}.dl{background:#fee2e2;color:#b91c1c}
+.fab{position:fixed;bottom:76px;right:18px;background:#0f766e;color:#fff;width:52px;height:52px;border-radius:50%;font-size:1.8rem;box-shadow:0 4px 10px #0004}
+.cbar{position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:15}
+.cbtn{background:#10b981;color:#fff;padding:9px 16px;border-radius:8px;font-size:.95rem}
+dialog{border:none;border-radius:12px;width:92%;max-width:420px;padding:16px}.fg{margin-bottom:10px}
+.fg label{display:block;font-size:.82rem;font-weight:600;margin-bottom:4px}.fg input{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:1rem}
+.cgrid{display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow-y:auto;padding:4px;border:1px solid #e2e8f0;border-radius:6px}
+.cpill{display:flex;align-items:center;gap:4px;background:#f1f5f9;padding:4px 8px;border-radius:6px;font-size:.82rem}
+.mini{background:#ccfbf1;color:#0f766e;border:1px solid #0f766e;padding:4px 8px;margin-top:5px}
+.mb{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.sv{background:#0f766e;color:#fff;padding:9px 15px}
+.crow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9}
+.payr{display:flex;gap:8px;margin:10px 0}.popt{flex:1;padding:10px;border:2px solid #cbd5e1;background:#fff;border-radius:8px;font-size:.9rem}
+.popt.sel{border-color:#0f766e;background:#ccfbf1;color:#0f766e}
+.sukli{background:#f0fdf4;border:1px solid #86efac;padding:10px;border-radius:8px;text-align:center;font-weight:800;font-size:1.15rem;color:#166534;margin-top:8px}
+.qrbox{background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:10px;text-align:center;margin-bottom:8px}
+#qrcode{display:flex;justify-content:center;margin:8px auto;background:#fff;padding:8px;border-radius:8px;width:fit-content}
+</style></head><body>
+<header><div class="top"><h1>Sari-Sari Price & POS</h1><div style="display:flex;gap:6px"><button class="sbtn" onclick="openQrSetup()">GCash QR</button><button class="sbtn" onclick="openSales()">Sales</button></div></div><input type="search" id="q" placeholder="Search item..."></header>
+<div class="tabs" id="tabs"></div><div class="box"><div id="list"></div></div><button class="fab" onclick="openM()">+</button>
+<div class="cbar" id="cbar" style="display:none"><div><div style="font-size:.8rem;color:#94a3b8" id="ccnt">0 items</div><div style="font-size:1.15rem;font-weight:800" id="ctot">₱0</div></div><button class="cbtn" onclick="openCart()">Checkout</button></div>
+<dialog id="m"><form id="f">
+<h3 id="mt" style="margin:0 0 10px">Add Item</h3>
+<input type="hidden" id="id">
+<div class="fg"><label>Categories</label>
+<div class="cgrid" id="cbox"></div>
+<button type="button" class="mini" onclick="addCat()">+ New Category</button></div>
+<div class="fg"><label>Item Name</label><input id="nm" required></div>
+<div class="fg"><label>Selling Price</label>
+<input type="number" step="0.25" id="pr" required></div>
+<div class="fg"><label>Puhunan (Optional)</label>
+<input type="number" step="0.25" id="cs"></div>
+<div class="fg"><label>Unit (Optional)</label>
+<input id="un" placeholder="pack, pc, bottle"></div>
+<div class="mb"><button type="button" class="ed" onclick="m.close()">Cancel</button>
+<button type="submit" class="sv">Save</button></div></form></dialog>
+
+<dialog id="cm"><h3 style="margin:0 0 8px">Checkout</h3>
+<div id="clist" style="max-height:120px;overflow-y:auto"></div>
+<div style="font-size:1.2rem;font-weight:800;margin:8px 0;text-align:right" id="ctot2">Total: P0</div>
+<div class="payr">
+<button type="button" class="popt sel" id="pCash" onclick="setPay('Cash')">Cash</button>
+<button type="button" class="popt" id="pGcash" onclick="setPay('GCash')">GCash QR</button></div>
+<div id="cashBox"><div class="fg"><label>Cash Received</label>
+<input type="number" step="0.25" id="cashIn" oninput="calcSukli()" placeholder="Enter amount"></div>
+<div class="sukli" id="sukli">Sukli: P0.00</div></div>
+<div id="gcashBox" style="display:none"><div class="qrbox" id="qrArea"></div>
+<div class="fg"><label>GCash Ref # (Optional)</label>
+<input id="gref" placeholder="Last 4 digits or name"></div></div>
+<div class="mb"><button type="button" class="dl" onclick="clearCart()">Clear</button>
+<button type="button" class="ed" onclick="cm.close()">Close</button>
+<button type="button" class="sv" onclick="finishSale()">Complete Sale</button></div></dialog>
+
+<dialog id="qm"><h3 style="margin:0 0 8px">Setup Dynamic GCash QR</h3>
+<p style="font-size:.82rem;color:#475569;margin-top:0">Upload your static GCash Receive Money QR screenshot once.</p>
+<div class="fg"><label>Upload GCash QR Screenshot</label>
+<input type="file" accept="image/*" onchange="readQrImg(event)"></div>
+<div id="qstatus" style="font-size:.82rem;font-weight:700;color:#0f766e;margin-bottom:8px"></div>
+<div class="mb"><button type="button" class="dl" onclick="clearQr()">Remove QR</button>
+<button type="button" class="ed" onclick="qm.close()">Done</button></div></dialog>
+
+<dialog id="sm"><h3 style="margin:0 0 8px">Today's Sales</h3>
+<div id="ssum" style="background:#f1f5f9;padding:10px;border-radius:8px;margin-bottom:8px;font-weight:700"></div>
+<div id="slist" style="max-height:220px;overflow-y:auto;font-size:.85rem"></div>
+<div class="mb"><button type="button" class="ed" onclick="sm.close()">Close</button></div></dialog>
+<script>
+let cats=JSON.parse(localStorage.getItem('sc_c'))||['Canned & Noodles','Drinks','Snacks','Toiletries','Condiments','Others'];
+let items=JSON.parse(localStorage.getItem('sc_i'))||[{id:1,cats:['Canned & Noodles'],nm:'Lucky Me Pancit Canton',pr:16,cs:13.5,un:'pack'}];
+let sales=JSON.parse(localStorage.getItem('sc_s'))||[],baseQr=localStorage.getItem('sc_qr')||'',cart=[],cur='All',payMode='Cash';
+function save(){localStorage.setItem('sc_i',JSON.stringify(items));localStorage.setItem('sc_c',JSON.stringify(cats));localStorage.setItem('sc_s',JSON.stringify(sales));drawTabs();draw();}
+function getCats(i){return Array.isArray(i.cats)?i.cats:(i.cat?[i.cat]:['Others']);}
+function addCat(){let n=prompt('New category:');if(n&&n.trim()){n=n.trim();if(!cats.includes(n))cats.push(n);save();let s=[...document.querySelectorAll('#cbox input:checked')].map(x=>x.value);drawCbox([...s,n]);}}
+function drawCbox(sel=[]){cbox.innerHTML=cats.map(c=>`<label class="cpill"><input type="checkbox" value="${c}" ${sel.includes(c)?'checked':''}>${c}</label>`).join('');}
+function setCat(c){cur=c;drawTabs();draw();}
+function drawTabs(){tabs.innerHTML=['All',...cats].map(c=>`<button class="tab ${cur===c?'on':''}" onclick="setCat('${c.replace(/'/g,"\'")}')">${c}</button>`).join('')+`<button class="tab add" onclick="addCat()">+ Category</button>`;}
+function draw(){let t=q.value.toLowerCase(),f=items.filter(i=>(cur==='All'||getCats(i).includes(cur))&&i.nm.toLowerCase().includes(t)).sort((a,b)=>a.nm.localeCompare(b.nm));list.innerHTML=f.map(i=>`<div class="card"><div><div class="bgs">${getCats(i).map(c=>`<span class="bg">${c}</span>`).join('')}</div><div class="nm">${i.nm}</div><div class="mt">${i.un||'pc'}${i.cs?' | Cost: P'+i.cs:''}</div></div><div><div class="pr">P${i.pr}</div><div class="ac"><button class="addc" onclick="toCart(${i.id})">+ Cart</button><button class="ed" onclick="ed(${i.id})">Edit</button><button class="dl" onclick="dl(${i.id})">Del</button></div></div></div>`).join('')||'<p style="text-align:center;color:#64748b">No items yet.</p>';}
+function openM(i=null){mt.textContent=i?'Edit':'Add Item';id.value=i?i.id:'';drawCbox(i?getCats(i):(cur!=='All'?[cur]:[cats[0]]));nm.value=i?i.nm:'';pr.value=i?i.pr:'';cs.value=i?i.cs||'':'';un.value=i?i.un||'':'';m.showModal();}
+function ed(x){openM(items.find(i=>i.id===x));}
+function dl(x){if(confirm('Delete?')){items=items.filter(i=>i.id!==x);save();}}
+f.onsubmit=e=>{e.preventDefault();let sel=[...document.querySelectorAll('#cbox input:checked')].map(x=>x.value);if(!sel.length)sel=['Others'];let v={id:id.value?+id.value:Date.now(),cats:sel,nm:nm.value.trim(),pr:+pr.value,cs:cs.value?+cs.value:null,un:un.value.trim()};items=id.value?items.map(i=>i.id===+id.value?v:i):[...items,v];m.close();save();};
+</script><script>
+function crc16(s){let crc=0xFFFF;for(let i=0;i<s.length;i++){crc^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);}return(crc&0xFFFF).toString(16).toUpperCase().padStart(4,'0');}
+function buildDynamicQr(raw,amt){let idx=0,tags=[];while(idx<raw.length-4){let id=raw.substr(idx,2),len=parseInt(raw.substr(idx+2,2),10),val=raw.substr(idx+4,len);if(id!=='54'&&id!=='63'&&id!=='01')tags.push({id,val});idx+=4+len;}let aStr=Number(amt).toFixed(2),aTag='54'+String(aStr.length).padStart(2,'0')+aStr;let body='000201010212'+tags.filter(t=>t.id!=='00').map(t=>t.id+String(t.val.length).padStart(2,'0')+t.val).join('')+aTag+'6304';return body+crc16(body);}
+function openQrSetup(){qstatus.textContent=baseQr?'Status: GCash QR Saved & Ready!':'Status: No QR saved yet.';qm.showModal();}
+function clearQr(){baseQr='';localStorage.removeItem('sc_qr');qstatus.textContent='Removed.';}
+async function readQrImg(e){let file=e.target.files[0];if(!file)return;if(!('BarcodeDetector' in window)){qstatus.textContent='Browser QR reader unavailable.';return;}try{let bmp=await createImageBitmap(file),det=new BarcodeDetector({formats:['qr_code']}),res=await det.detect(bmp);if(res.length&&res[0].rawValue.startsWith('000201')){baseQr=res[0].rawValue;localStorage.setItem('sc_qr',baseQr);qstatus.textContent='Success! Dynamic GCash QR Ready.';}else qstatus.textContent='Invalid GCash/QRPh image.';}catch{qstatus.textContent='Error reading image.';}}
+function toCart(id){let it=items.find(x=>x.id===id);if(!it)return;let ex=cart.find(c=>c.id===id);if(ex)ex.qty++;else cart.push({id:it.id,nm:it.nm,pr:it.pr,qty:1});drawBar();}
+function drawBar(){let cnt=cart.reduce((s,c)=>s+c.qty,0),tot=cart.reduce((s,c)=>s+c.pr*c.qty,0);cbar.style.display=cnt?'flex':'none';ccnt.textContent=cnt+' item'+(cnt>1?'s':'');ctot.textContent='P'+tot.toFixed(2).replace(/\.00$/,'');}
+function openCart(){let tot=cart.reduce((s,c)=>s+c.pr*c.qty,0);clist.innerHTML=cart.map((c,idx)=>`<div class="crow"><div><b>${c.nm}</b><br><small>P${c.pr} x ${c.qty}</small></div><div><button class="ed" onclick="chgQty(${idx},-1)">-</button> <b>${c.qty}</b> <button class="ed" onclick="chgQty(${idx},1)">+</button></div></div>`).join('');ctot2.textContent='Total: P'+tot.toFixed(2);cashIn.value='';gref.value='';setPay('Cash');calcSukli();cm.showModal();}
+function chgQty(idx,d){cart[idx].qty+=d;if(cart[idx].qty<=0)cart.splice(idx,1);drawBar();if(!cart.length)cm.close();else openCart();}
+function clearCart(){cart=[];drawBar();cm.close();}
+function setPay(p){payMode=p;pCash.className='popt'+(p==='Cash'?' sel':'');pGcash.className='popt'+(p==='GCash'?' sel':'');cashBox.style.display=p==='Cash'?'block':'none';gcashBox.style.display=p==='GCash'?'block':'none';if(p==='GCash'){let tot=cart.reduce((s,c)=>s+c.pr*c.qty,0);if(!baseQr){qrArea.innerHTML='<small>Tap <b>GCash QR</b> at top right first.</small>';return;}let dyn=buildDynamicQr(baseQr,tot);qrArea.innerHTML=`<div style="font-weight:700;color:#1d4ed8">Scan to Pay: P${tot.toFixed(2)}</div><div id="qrcode"></div><small style="color:#475569">Amount auto-filled in GCash</small>`;new QRCode(document.getElementById('qrcode'),{text:dyn,width:170,height:170});}}
+function calcSukli(){let tot=cart.reduce((s,c)=>s+c.pr*c.qty,0),rcv=+cashIn.value||0,diff=rcv-tot;sukli.textContent=diff>=0?'Sukli: P'+diff.toFixed(2):'Kulang: P'+Math.abs(diff).toFixed(2);sukli.style.color=diff>=0?'#166534':'#b91c1c';}
+function finishSale(){let tot=cart.reduce((s,c)=>s+c.pr*c.qty,0);if(!tot)return;let today=new Date().toISOString().slice(0,10);sales.unshift({dt:today,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),tot,pay:payMode,ref:gref.value.trim(),cnt:cart.reduce((s,c)=>s+c.qty,0)});cart=[];save();drawBar();cm.close();alert('Sale recorded ('+payMode+')!');}
+function openSales(){let today=new Date().toISOString().slice(0,10),ts=sales.filter(s=>s.dt===today),cashT=ts.filter(s=>s.pay==='Cash').reduce((a,b)=>a+b.tot,0),gcashT=ts.filter(s=>s.pay==='GCash').reduce((a,b)=>a+b.tot,0);ssum.innerHTML=`Cash: P${cashT.toFixed(2)} | GCash: P${gcashT.toFixed(2)}<br>Total Today: P${(cashT+gcashT).toFixed(2)}`;slist.innerHTML=ts.map(s=>`<div class="crow"><div><b>${s.tm}</b> - ${s.pay}${s.ref?' ('+s.ref+')':''}<br><small>${s.cnt} items</small></div><b>P${s.tot.toFixed(2)}</b></div>`).join('')||'No sales today.';sm.showModal();}
+q.oninput=draw;if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');drawTabs();draw();
+</script></body></html>
