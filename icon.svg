@@ -1,6 +1,6 @@
-<svg xmlns="http://w3.org" viewBox="0 0 512 512">
+<svg xmlns="http://w3.org" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="96" fill="#0f766e"/>
   <path d="M180 185v-25c0-42 34-76 76-76s76 34 76 76v25" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
   <rect x="128" y="185" width="256" height="225" rx="28" fill="#ffffff"/>
-  <text x="50%" y="62%" dominant-baseline="middle" text-anchor="middle" fill="#0f766e" font-family="sans-serif" font-size="145" font-weight="bold">₱</text>
+  <text x="256" y="335" text-anchor="middle" fill="#0f766e" font-family="Arial, sans-serif" font-size="145" font-weight="bold">&#8369;</text>
 </svg>
