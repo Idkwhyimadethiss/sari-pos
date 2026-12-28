@@ -152,8 +152,23 @@ function crc16(s){let crc=0xFFFF;for(let i=0;i<s.length;i++){crc^=s.charCodeAt(i
 function buildDynamicQr(raw,amt){let idx=0,tags=[];while(idx<raw.length-4){let id=raw.substr(idx,2),len=parseInt(raw.substr(idx+2,2),10),val=raw.substr(idx+4,len);if(id!=='54'&&id!=='63'&&id!=='01')tags.push({id,val});idx+=4+len;}let aStr=Number(amt).toFixed(2),aTag='54'+String(aStr.length).padStart(2,'0')+aStr;let body='000201010212'+tags.filter(t=>t.id!=='00').map(t=>t.id+String(t.val.length).padStart(2,'0')+t.val).join('')+aTag+'6304';return body+crc16(body);}
 function openQrSetup(){qstatus.textContent=baseQr?'Status: QR Saved & Ready!':'Status: No QR saved yet.';qm.showModal();}
 function clearQr(){baseQr='';localStorage.removeItem('sc_qr');qstatus.textContent='Removed.';}
-async function readQrImg(e){let file=e.target.files[0];if(!file)return;if(!('BarcodeDetector' in window)){qstatus.textContent='Browser QR reader unavailable.';return;}try{let bmp=await createImageBitmap(file),det=new BarcodeDetector({formats:['qr_code']}),res=await det.detect(bmp);if(res.length&&res[0].rawValue.startsWith('000201')){baseQr=res[0].rawValue;localStorage.setItem('sc_qr',baseQr);qstatus.textContent='Success! Dynamic QR Ready.';}else qstatus.textContent='Could not find a valid QR Ph/InstaPay code.';}catch{qstatus.textContent='Error reading image.';}}
-
+function readQrImg(e){
+  let file=e.target.files[0];if(!file)return;
+  let img=new Image();
+  img.onload=()=>{
+    let c=document.createElement('canvas'),ctx=c.getContext('2d');
+    c.width=img.width;c.height=img.height;ctx.drawImage(img,0,0);
+    let d=ctx.getImageData(0,0,c.width,c.height);
+    let code=window.jsQR?jsQR(d.data,d.width,d.height):null;
+    if(code&&code.data.startsWith('000201')){
+      baseQr=code.data;localStorage.setItem('sc_qr',baseQr);
+      qstatus.textContent='Success! Dynamic QR Ready.';
+    }else{
+      qstatus.textContent='Could not read QR. Crop closer to the QR square and retry.';
+    }
+  };
+  img.src=URL.createObjectURL(file);
+}
 function toCart(id){let it=items.find(x=>x.id===id);if(!it)return;let ex=cart.find(c=>c.id===id);if(ex)ex.qty++;else cart.push({id:it.id,nm:it.nm,pr:it.pr,qty:1});drawBar();}
 function drawBar(){let cnt=cart.reduce((s,c)=>s+c.qty,0),tot=cart.reduce((s,c)=>s+c.pr*c.qty,0);cbar.style.display=cnt?'flex':'none';ccnt.textContent=cnt+' item'+(cnt>1?'s':'');ctot.textContent='₱'+tot.toFixed(2).replace(/\.00$/,'');}
 function openCart(){let tot=cart.reduce((s,c)=>s+c.pr*c.qty,0);clist.innerHTML=cart.map((c,idx)=>`<div class="crow"><div><b>${c.nm}</b><br><small>₱${c.pr} x ${c.qty}</small></div><div><button class="ed" onclick="chgQty(${idx},-1)">-</button> <b>${c.qty}</b> <button class="ed" onclick="chgQty(${idx},1)">+</button></div></div>`).join('');ctot2.textContent='Total: ₱'+tot.toFixed(2);cashIn.value='';gref.value='';setPay('Cash');calcSukli();cm.showModal();}
